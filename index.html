@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Systems Thinking Library | Hiệp Tiên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Montserrat:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --main: #3D2C58;
+  --mint: #9BD9D1;
+  --yellow: #EFD277;
+  --orange: #FFB92C;
+  --bg: #0F0B18;
+  --surface: #1A1425;
+  --surface-2: #231D30;
+  --text: #E8E4EE;
+  --text-muted: #9B94A7;
+  --border: rgba(155, 217, 209, 0.12);
+  --glow-mint: rgba(155, 217, 209, 0.15);
+  --glow-yellow: rgba(239, 210, 119, 0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== AMBIENT BACKGROUND ===== */
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.ambient::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: -20%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, rgba(155,217,209,0.06) 0%, transparent 60%);
+  animation: float1 25s ease-in-out infinite;
+}
+.ambient::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  right: -15%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(239,210,119,0.04) 0%, transparent 60%);
+  animation: float2 30s ease-in-out infinite;
+}
+@keyframes float1 {
+  0%, 100% { transform: translate(0,0); }
+  50% { transform: translate(8vw, 5vh); }
+}
+@keyframes float2 {
+  0%, 100% { transform: translate(0,0); }
+  50% { transform: translate(-6vw, -8vh); }
+}
+
+/* ===== LAYOUT ===== */
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== HERO ===== */
+.hero {
+  padding: 80px 0 48px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: rgba(155,217,209,0.08);
+  border: 1px solid rgba(155,217,209,0.15);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mint);
+  margin-bottom: 28px;
+  animation: fadeDown 0.6s ease-out;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--mint);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  animation: fadeDown 0.6s ease-out 0.1s both;
+}
+.hero h1 .gradient-text {
+  background: linear-gradient(135deg, var(--mint), var(--yellow));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 580px;
+  margin: 0 auto 32px;
+  line-height: 1.7;
+  animation: fadeDown 0.6s ease-out 0.2s both;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  animation: fadeDown 0.6s ease-out 0.3s both;
+}
+.hero-meta-item {
+  text-align: center;
+}
+.hero-meta-item .num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--yellow);
+}
+.hero-meta-item .label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== INTRO NOTE ===== */
+.intro-note {
+  max-width: 700px;
+  margin: 0 auto 56px;
+  padding: 24px 28px;
+  background: var(--surface);
+  border-left: 3px solid var(--mint);
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  animation: fadeDown 0.6s ease-out 0.4s both;
+}
+.intro-note strong {
+  color: var(--text);
+}
+.intro-note a {
+  color: var(--mint);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(155,217,209,0.3);
+}
+.intro-note a:hover {
+  border-bottom-color: var(--mint);
+}
+
+/* ===== FILTER TABS ===== */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 48px;
+  animation: fadeDown 0.6s ease-out 0.5s both;
+}
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.filter-btn:hover {
+  border-color: rgba(155,217,209,0.3);
+  color: var(--text);
+  background: rgba(155,217,209,0.04);
+}
+.filter-btn.active {
+  background: rgba(155,217,209,0.1);
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.filter-btn .count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  opacity: 0.6;
+}
+.filter-btn .icon {
+  font-size: 15px;
+}
+
+/* ===== CATEGORY SECTIONS ===== */
+.category-section {
+  margin-bottom: 56px;
+  animation: fadeIn 0.5s ease-out;
+}
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.category-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.category-header h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  flex: 1;
+}
+.category-header .cat-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  background: var(--surface);
+  border-radius: 100px;
+}
+.category-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  padding-left: 48px;
+  line-height: 1.6;
+}
+
+/* ===== ARTICLE CARDS ===== */
+.articles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.article-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.article-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(155,217,209,0.03), rgba(239,210,119,0.02));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.article-card:hover {
+  border-color: rgba(155,217,209,0.15);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+.article-card:hover::before {
+  opacity: 1;
+}
+
+.card-rank {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 24px;
+  padding-top: 3px;
+  opacity: 0.5;
+  position: relative;
+  z-index: 1;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-tag {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(155,217,209,0.08);
+  color: var(--mint);
+}
+.card-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.card-shares {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.card-shares .fire {
+  color: var(--orange);
+}
+
+.card-arrow {
+  color: var(--mint);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: all 0.3s ease;
+  padding-top: 2px;
+  font-size: 16px;
+  position: relative;
+  z-index: 1;
+}
+.article-card:hover .card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ===== READING PATH ===== */
+.reading-path {
+  margin: 64px 0 48px;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.reading-path::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mint), var(--yellow));
+}
+.reading-path h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.reading-path p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  line-height: 1.7;
+}
+.path-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.path-step {
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.path-step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--mint);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.path-step-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.path-step-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ===== FOOTER ===== */
+.site-footer {
+  text-align: center;
+  padding: 48px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+}
+.footer-brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.footer-brand .gradient-text {
+  background: linear-gradient(135deg, var(--mint), var(--yellow));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.footer-tagline {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.footer-credit {
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-in {
+  animation: fadeIn 0.4s ease-out both;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .hero { padding: 56px 0 36px; }
+  .hero-meta { gap: 20px; }
+  .hero-meta-item .num { font-size: 22px; }
+  .filter-bar { gap: 6px; }
+  .filter-btn { padding: 6px 12px; font-size: 12px; }
+  .article-card { padding: 14px; }
+  .category-desc { padding-left: 0; }
+  .path-steps { grid-template-columns: 1fr; }
+  .reading-path { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<div class="container">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Curated by Hiệp Tiên — The AIconic Expert
+  </div>
+  <h1>Tư Duy <span class="gradient-text">Xây Hệ Thống</span><br>Khi Làm Việc Với AI</h1>
+  <p class="hero-sub">
+    Tuyển tập các bài viết giải thích đơn giản về cách tư duy đúng trước khi dùng AI — 
+    từ mindset, quy trình, đến chiến lược xây dựng hệ thống bền vững cho chuyên gia tri thức.
+  </p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <div class="num" id="articleCount">0</div>
+      <div class="label">Bài viết</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">6</div>
+      <div class="label">Chủ đề</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">14+</div>
+      <div class="label">Tháng tích lũy</div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO NOTE -->
+<div class="intro-note">
+  <strong>💡 Lưu ý:</strong> Đây không phải danh sách "mọi bài về AI". Mình đã chọn lọc từ hơn 340 bài viết — chỉ giữ lại những bài mang tính <strong>tư duy hệ thống</strong>: giúp bạn hiểu <em>vì sao</em> trước khi biết <em>làm sao</em>. Mỗi bài đều có thể đọc độc lập, nhưng đọc theo thứ tự trong mỗi chủ đề sẽ cho bạn bức tranh toàn cảnh hơn. Bài viết lấy cảm hứng từ bài chia sẻ của anh <a href="#">[tên tác giả bài gốc]</a> về AI Agentic và hệ thống hoá công việc với AI.
+</div>
+
+<!-- FILTER -->
+<div class="filter-bar" id="filterBar"></div>
+
+<!-- CONTENT -->
+<main id="mainContent"></main>
+
+<!-- READING PATH -->
+<section class="reading-path">
+  <h3>🗺️ Lộ trình đọc gợi ý</h3>
+  <p>Nếu bạn mới bắt đầu, đây là thứ tự đọc mình khuyến nghị để xây nền tảng tư duy vững trước khi đi sâu vào công cụ.</p>
+  <div class="path-steps">
+    <div class="path-step">
+      <div class="path-step-num">Bước 1</div>
+      <div class="path-step-title">Nhận thức đúng</div>
+      <div class="path-step-desc">Hiểu AI là gì, không phải gì, và vì sao mindset quan trọng hơn tool.</div>
+    </div>
+    <div class="path-step">
+      <div class="path-step-num">Bước 2</div>
+      <div class="path-step-title">Quy trình & Hệ thống</div>
+      <div class="path-step-desc">Thiết kế cách làm việc với AI thay vì dùng AI rời rạc.</div>
+    </div>
+    <div class="path-step">
+      <div class="path-step-num">Bước 3</div>
+      <div class="path-step-title">Ứng dụng chuyên sâu</div>
+      <div class="path-step-desc">AI cho content, branding, sản phẩm — với tư duy đã vững.</div>
+    </div>
+    <div class="path-step">
+      <div class="path-step-num">Bước 4</div>
+      <div class="path-step-title">Triết lý bền vững</div>
+      <div class="path-step-desc">Giữ được con người trong kỷ nguyên AI — Human Go First.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-brand">The <span class="gradient-text">AIconic</span> Expert</div>
+  <div class="footer-tagline">Human Go First — AI Upgrade</div>
+  <div class="footer-credit">Curated & Organized by Hiệp Tiên · 2024–2026</div>
+</footer>
+
+</div>
+
+<script>
+// ===== DATA =====
+const categories = [
+  {
+    id: 'mindset',
+    icon: '🧠',
+    color: 'rgba(155,217,209,0.12)',
+    name: 'Mindset — Nhận thức đúng về AI',
+    desc: 'Trước khi dùng bất kỳ tool nào, bạn cần hiểu AI thật sự là gì, giới hạn ở đâu, và tại sao cách bạn nghĩ quan trọng hơn cách bạn prompt.',
+    articles: [
+      { title: '2 thứ khiến mình suy nghĩ gần đây về những được và mất của một chuyên gia trong kỷ nguyên AI', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 2600, date: '10/2025' },
+      { title: '5 loại NỢ MỚI sau sự xuất hiện của AI — loại 1: NỢ NHẬN THỨC', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02SkthuD9zEMLvVBCt6kXyHkB5qQwY2wPEahX8vHBAycmfR43j1mqZkgYE5wfos7xtl', shares: 710, date: '10/2025' },
+      { title: '5 loại NỢ MỚI sau sự xuất hiện của AI — loại 2: NỢ ĐỒNG CẢM', link: 'https://www.facebook.com/thhtien0599/posts/pfbid0383k3TjLi7fYZW31MVmfrPYzv2ihZyL82gNPCL8MCrnxwi2YQ3RPcfatzQ4vdYsL1l', shares: 22, date: '10/2025' },
+      { title: 'Nghe có vẻ vô lý nhưng 2 năm làm việc với các chuyên gia kiếm vài trăm triệu/tháng dù chẳng mở ChatGPT quá 5 lần đã khiến mình nhận ra nghịch lý này', link: 'https://www.facebook.com/thhtien0599/posts/pfbid0383k3TjLi7fYZW31MVmfrPYzv2ihZyL82gNPCL8MCrnxwi2YQ3RPcfatzQ4vdYsL1l', shares: 136, date: '11/2025' },
+      { title: 'Vì sao AI "ngọt" đến thế — và tại sao bạn dễ tin nó hơn người nên tin?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 23, date: '04/2025' },
+      { title: 'Bạn đang thông minh hơn hay "ngu đi" vì AI?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 6, date: '02/2025' },
+      { title: 'Biểu hiện của tình yêu mù quáng (với AI)', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 124, date: '10/2025' },
+      { title: '4 cách để bạn trở thành một người dùng AI chất lượng thấp… như mình đã từng', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '01/2025' },
+      { title: 'Nếu AI khiến ai cũng viết và đu trend được, vậy điều gì khiến chuyên gia vẫn "đắt giá"?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '10/2025' },
+      { title: '1 thứ mà bạn sẽ sớm mất đi nếu chỉ dùng AI để khai thác insights', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 1, date: '08/2025' },
+    ]
+  },
+  {
+    id: 'system',
+    icon: '⚙️',
+    color: 'rgba(239,210,119,0.12)',
+    name: 'Hệ thống & Quy trình — Làm việc có hệ thống với AI',
+    desc: 'Từ prompt đơn lẻ sang hệ thống hoàn chỉnh. Cách thiết kế workflow, quy trình, và tư duy vận hành để AI thực sự tạo ra kết quả bền vững.',
+    articles: [
+      { title: 'Chỉ trong 1 trang — Toàn bộ cách ChatGPT hỗ trợ 1 Solo Expert từ cơ bản đến nâng cao (1 năm thử nghiệm)', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 114, date: '09/2025' },
+      { title: 'Lộ trình 1 năm học và vận dụng AI đúc rút trong 1 PHÚT', link: 'https://www.facebook.com/thhtien0599/posts/pfbid0vNHWgHQDTcxvmeFNhZFRqSJbTdtqyumXVLS75RgvbWJCvhsnSdmWBgibZQmMtte5l', shares: 191, date: '02/2025' },
+      { title: 'Lộ trình tránh thất bại khi vận dụng AI để làm nội dung mà càng sớm có thì bạn càng đỡ lo', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 34, date: '06/2025' },
+      { title: 'Lộ trình tránh thất bại khi vận dụng AI làm nội dung — bản cập nhật 09/2025', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 10, date: '09/2025' },
+      { title: 'Nếu bắt đầu dùng AI để tối ưu quy trình xây dựng thương hiệu từ 2026 trở đi, đây là cách mình sẽ làm', link: 'https://www.facebook.com/thhtien0599/posts/pfbid0D1aaXysYZqiiVuVXhxPrN9GtbS3C63vPX1C9WyygNejNvBeRffZVsXQiqg5D9KAQl', shares: 17, date: '12/2025' },
+      { title: '3 xu hướng AI mình dự đoán sẽ tạo ra cuộc chiến năng lực giữa các chuyên gia kinh doanh tri thức trong 2026', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 78, date: '01/2026' },
+      { title: '5 tư duy thay đổi cách làm nghề mà mình học được từ 350+ giờ mentoring về hệ thống AI content', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '11/2025' },
+      { title: 'Trước khi lao vào làn sóng AI automation, agent, MCP… solo expert nên chuẩn bị gì?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 3, date: '09/2025' },
+      { title: 'Cách 1 chuyên gia low key có thể nhân giá trị x10 trên 1 giờ làm việc', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 34, date: '09/2025' },
+    ]
+  },
+  {
+    id: 'content',
+    icon: '✍️',
+    color: 'rgba(255,185,44,0.12)',
+    name: 'AI × Content — Hệ thống hoá sáng tạo nội dung',
+    desc: 'Không phải "dùng AI viết giúp" mà là xây hệ thống content bền vững: từ ý tưởng, insight, đến phân phối — với AI làm cánh tay nối dài.',
+    articles: [
+      { title: 'Cách đơn giản nhất để duy trì content đều đặn mà không cạn ý tưởng', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 52, date: '06/2025' },
+      { title: 'Làm thế nào để duy trì sự linh hoạt trong ý tưởng mà vẫn bám sát chiến lược nội dung?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 16, date: '09/2025' },
+      { title: 'Viết mỗi ngày chưa chắc giúp bạn viết hay hơn', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 31, date: '06/2025' },
+      { title: 'AI sẽ viết được NHƯ CÁCH BẠN NGHĨ chỉ khi bạn làm điều này', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '06/2025' },
+      { title: 'Làm thế nào để AI có thể viết ra những điều giống như... chính bạn từng trải qua?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 10, date: '03/2025' },
+      { title: 'Nếu tìm AI "giỏi nhất" để viết content thì đây là lý do tại sao bạn sẽ thất bại', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '06/2025' },
+      { title: 'Tại sao tư duy "hoàn thành hơn hoàn hảo" có thể khiến bạn làm nội dung tệ hơn?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 2, date: '08/2025' },
+      { title: 'Cách kiểm soát "liều lượng AI" để nội dung không bị rập khuôn', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 3, date: '03/2025' },
+      { title: '3 sai lầm khi vận dụng AI có thể làm "thui chột" tư duy phản biện của bạn', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 2, date: '03/2025' },
+      { title: 'Bao nhiêu lần bạn đã tin rằng chỉ cần một công thức có sẵn là xong chuyện content?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 2, date: '09/2025' },
+    ]
+  },
+  {
+    id: 'branding',
+    icon: '💎',
+    color: 'rgba(61,44,88,0.3)',
+    name: 'AI × Thương Hiệu Cá Nhân — Xây dựng có chiến lược',
+    desc: 'Personal branding trong kỷ nguyên AI không phải đăng nhiều hơn, mà là xây hệ thống khiến mỗi bài đăng đều phục vụ một mục tiêu lớn hơn.',
+    articles: [
+      { title: 'Điều không ai nói với bạn về việc kết hợp AI trong xây dựng thương hiệu cá nhân — và cách mình làm nó đúng hơn với NotebookLM', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 109, date: '05/2025' },
+      { title: 'Mình đã dùng AI để clone ra style viết bài của chị Linh Phan chỉ sau 5 PHÚT', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 13, date: '12/2024' },
+      { title: 'Chuyện xây personal brand: càng cố làm đúng thì càng sai, càng cố cho bài nhiều like thì lại càng ít tiền', link: 'https://www.facebook.com/thhtien0599/posts/pfbid036beihgCFGgqot38KcZ4XgcKjgaZ2NWnZGCEMcvtKiCGUC9rcTUkMYjAK2MhCVniel', shares: 19, date: '09/2025' },
+      { title: 'Khoảng cách giữa "chuyên gia" và "được công nhận là chuyên gia" trong thời đại AI', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 4, date: '03/2025' },
+      { title: 'Trong kỷ nguyên AI, tương lai thuộc về người có "gu"', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 4, date: '01/2026' },
+      { title: 'Belief Flywheel Canvas — Bản đồ thiết kế niềm tin qua nội dung của một chuyên gia', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '09/2025' },
+      { title: 'Dấu hiệu cho thấy bạn sẽ là chuyên gia tiếp theo bị AI thay thế (và có prompt thực hành phòng tránh)', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '03/2025' },
+    ]
+  },
+  {
+    id: 'tools',
+    icon: '🔧',
+    color: 'rgba(155,217,209,0.12)',
+    name: 'Công cụ & Thực hành — Hướng dẫn có chiều sâu',
+    desc: 'Không phải "list 100 tool" mà là những bài giải thích cách dùng công cụ với tư duy đúng — hiểu nguyên lý thay vì chỉ copy prompt.',
+    articles: [
+      { title: '2 PHÚT hiểu nhanh cách ChatGPT hoạt động để không bao giờ "càng chat càng lú"', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 55, date: '03/2025' },
+      { title: 'Xếp hạng độ tinh tế & kinh tế của 3 A(nh)I(u) ChatGPT — Claude — Gemini', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 36, date: '12/2025' },
+      { title: 'Sắp xếp mớ hỗn độn trong đầu chưa bao giờ dễ đến thế với AI', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 13, date: '05/2025' },
+      { title: 'AI đã tới mức này — mời đoàn mình di chuyển ra khỏi vùng chỉ biết dùng AI để viết giúp em', link: 'https://www.facebook.com/thhtien0599/posts/pfbid035rVUjs6EatjQGbYYdas1xqBpa5Fe5FdT6uqBr17MzyZ2Ko2d1QFP2NK8k1B7ydwal', shares: 14, date: '07/2025' },
+      { title: 'Chỉ mất 3 phút để tạo bot AI, nhưng 3 thứ cốt lõi này mới quyết định bot hoạt động hiệu quả hay không', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 2, date: '04/2025' },
+      { title: 'Trong Design Thinking có một khái niệm gọi là Double Diamond — và nó thay đổi cách mình dùng AI', link: 'https://www.facebook.com/thhtien0599/posts/pfbid0rciwufSPxxnWz1rFauEWQxQMtkFXi1WrcDsJQqKLsKUCiQ3NoLga3M7tFK9Gm2zQl', shares: 11, date: '12/2025' },
+      { title: '5 giai đoạn từ ghét đến yêu AI và lối tắt cho người đi sau', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 3, date: '02/2025' },
+    ]
+  },
+  {
+    id: 'human',
+    icon: '🌱',
+    color: 'rgba(239,210,119,0.12)',
+    name: 'Human Go First — Con người trong kỷ nguyên AI',
+    desc: 'Triết lý cốt lõi: AI mạnh đến đâu thì con người vẫn phải đi trước. Về đạo đức, cảm xúc, bản sắc, và giá trị không thể tự động hoá.',
+    articles: [
+      { title: 'Đọc 1 lần, dùng được 5 năm: những tư duy nên biết từ bây giờ để bạn thật sự sống tốt trong thế giới có AI', link: 'https://www.facebook.com/thhtien0599/posts/pfbid0HAjKzNrgbCJoD5nrejoJPnsjgAYefekBAC3NmwRTCi6eFMuZBuTXF27aErGrfJd5l', shares: 16, date: '04/2025' },
+      { title: 'Thứ khiến bạn "trên cơ" AI không phải là kỹ năng bào các thể loại tool, mà là thứ này', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 6, date: '04/2025' },
+      { title: 'AI sẽ trở nên thông minh kinh khủng, nhưng chỉ có 1 thứ này mới khiến khách hàng cảm thấy đặc biệt hơn', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 3, date: '04/2025' },
+      { title: '"Với người làm sáng tạo, AI là trái đạo đức nghề." — thật sao?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 5, date: '06/2025' },
+      { title: 'Góc hỏi thiệt: có bao giờ mọi người lo lắng về việc con cái chúng ta sẽ phải chịu hậu quả của một thời đại dư thừa "rác nội dung" vì AI không?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 8, date: '04/2025' },
+      { title: 'Cuộc chiến năng lực thầm lặng: AI đang thật sự chia chuyên gia thành "siêu nhân" và "người thừa"', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 2, date: '09/2025' },
+      { title: 'Lùi 1 bước để tiến 3 bước và trở nên "bất khả thay thế"', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 3, date: '03/2025' },
+      { title: 'Nếu AI có thể tạo ra nội dung nhanh gấp 100 lần con người, tại sao các chuyên gia vẫn tiếp tục viết?', link: 'https://www.facebook.com/thhtien0599/posts/pfbid02dBhRsassYMGZk4PNSmS5xX2T61tu6EShuq7KVMV1rQA7VZL5Y8gxvLTkDQ7YsMTVl', shares: 4, date: '02/2025' },
+    ]
+  }
+];
+
+// ===== RENDER =====
+const totalArticles = categories.reduce((sum, c) => sum + c.articles.length, 0);
+document.getElementById('articleCount').textContent = totalArticles;
+
+// Filter bar
+const filterBar = document.getElementById('filterBar');
+const allBtn = document.createElement('button');
+allBtn.className = 'filter-btn active';
+allBtn.innerHTML = `<span class="icon">📚</span> Tất cả <span class="count">${totalArticles}</span>`;
+allBtn.dataset.filter = 'all';
+filterBar.appendChild(allBtn);
+
+categories.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.innerHTML = `<span class="icon">${cat.icon}</span> ${cat.name.split('—')[0].trim()} <span class="count">${cat.articles.length}</span>`;
+  btn.dataset.filter = cat.id;
+  filterBar.appendChild(btn);
+});
+
+// Render articles
+function renderContent(filter = 'all') {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+  
+  const catsToShow = filter === 'all' ? categories : categories.filter(c => c.id === filter);
+  let globalIndex = 1;
+  
+  catsToShow.forEach((cat, catIdx) => {
+    const section = document.createElement('section');
+    section.className = 'category-section';
+    section.style.animationDelay = `${catIdx * 0.1}s`;
+    
+    const articlesHTML = cat.articles.map((a, i) => {
+      const shareLabel = a.shares >= 100 ? `<span class="fire">🔥</span> ${a.shares}` : a.shares;
+      const html = `
+        <a class="article-card stagger-in" href="${a.link}" target="_blank" rel="noopener" style="animation-delay: ${(catIdx * 0.1) + (i * 0.04)}s">
+          <span class="card-rank">${String(globalIndex).padStart(2, '0')}</span>
+          <div class="card-body">
+            <div class="card-title">${a.title}</div>
+            <div class="card-meta">
+              <span class="card-date">${a.date}</span>
+              <span class="card-shares">${shareLabel} shares</span>
+            </div>
+          </div>
+          <span class="card-arrow">→</span>
+        </a>
+      `;
+      globalIndex++;
+      return html;
+    }).join('');
+    
+    section.innerHTML = `
+      <div class="category-header">
+        <div class="category-icon" style="background: ${cat.color}">${cat.icon}</div>
+        <h2>${cat.name}</h2>
+        <span class="cat-count">${cat.articles.length} bài</span>
+      </div>
+      <p class="category-desc">${cat.desc}</p>
+      <div class="articles-grid">${articlesHTML}</div>
+    `;
+    
+    main.appendChild(section);
+  });
+}
+
+// Filter interaction
+filterBar.addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderContent(btn.dataset.filter);
+});
+
+// Initial render
+renderContent();
+</script>
+</body>
+</html>
